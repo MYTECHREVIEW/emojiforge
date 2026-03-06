@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmojiForge — Image to Discord Emoji Converter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0c0e14;
+            --bg-card: #13161e;
+            --bg-hover: #1b1f2b;
+            --border: rgba(255, 255, 255, .07);
+            --accent: #7c3aed;
+            --accent-2: #a78bfa;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --sky: #38bdf8;
+            --text-1: #f0f4ff;
+            --text-2: #8b9abf;
+            --text-3: #44506b;
+            --radius: 12px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-1);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── Header ─── */
+        header {
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(12, 14, 20, .97);
+            backdrop-filter: blur(14px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 24px rgba(124, 58, 237, .4);
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: var(--text-2);
+            margin-top: 2px;
+        }
+
+        header .spacer {
+            flex: 1;
+        }
+
+        .discord-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(88, 101, 242, .15);
+            border: 1px solid rgba(88, 101, 242, .3);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #818cf8;
+        }
+
+        /* ─── Main ─── */
+        main {
+            flex: 1;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 24px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ─── Controls strip ─── */
+        .controls {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .ctrl-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ctrl-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--text-3);
+        }
+
+        .toggle-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .toggle-btn {
+            padding: 7px 16px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-2);
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all .18s;
+        }
+
+        .toggle-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-1);
+        }
+
+        .toggle-btn.active {
+            background: rgba(124, 58, 237, .2);
+            border-color: rgba(124, 58, 237, .5);
+            color: var(--accent-2);
+        }
+
+        .controls .spacer {
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all .18s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #6d28d9;
+            box-shadow: 0 0 20px rgba(124, 58, 237, .5);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-2);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-hover);
+            color: var(--text-1);
+        }
+
+        .btn-ghost:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .btn-green {
+            background: rgba(16, 185, 129, .15);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, .3);
+        }
+
+        .btn-green:hover {
+            background: rgba(16, 185, 129, .25);
+            box-shadow: 0 0 14px rgba(16, 185, 129, .3);
+        }
+
+        .btn-green:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ─── Drop zone ─── */
+        .drop-zone {
+            border: 2px dashed rgba(124, 58, 237, .4);
+            border-radius: var(--radius);
+            padding: 56px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: rgba(124, 58, 237, .03);
+            position: relative;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: rgba(124, 58, 237, .08);
+            box-shadow: 0 0 30px rgba(124, 58, 237, .15);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .drop-icon {
+            font-size: 52px;
+            margin-bottom: 14px;
+        }
+
+        .drop-zone h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .drop-zone p {
+            font-size: 13px;
+            color: var(--text-2);
+        }
+
+        .drop-zone .formats {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ─── Processing ─── */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, .2);
+            border-top-color: #fff;
+            animation: spin .7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ─── Results grid ─── */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .emoji-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color .2s, transform .2s;
+        }
+
+        .emoji-card:hover {
+            border-color: rgba(124, 58, 237, .4);
+            transform: translateY(-2px);
+        }
+
+        .preview-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .preview-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .preview-box label {
+            font-size: 10px;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .preview-original {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .preview-emoji {
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            image-rendering: pixelated;
+            background: repeating-conic-gradient(#1a1d27 0% 25%, #13161e 0% 50%) 0 0/16px 16px;
+        }
+
+        .arrow {
+            font-size: 20px;
+            color: var(--text-3);
+        }
+
+        .emoji-card .card-name {
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-2);
+            word-break: break-all;
+            text-align: center;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .size-pill {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(124, 58, 237, .15);
+            color: var(--accent-2);
+            border: 1px solid rgba(124, 58, 237, .25);
+        }
+
+        .kb-pill {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, .1);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, .2);
+        }
+
+        .kb-pill.warn {
+            background: rgba(245, 158, 11, .1);
+            color: var(--amber);
+            border-color: rgba(245, 158, 11, .25);
+        }
+
+        .card-download {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all .18s;
+            width: 100%;
+        }
+
+        .card-download:hover {
+            background: #6d28d9;
+            box-shadow: 0 0 14px rgba(124, 58, 237, .4);
+        }
+
+        /* ─── Action bar ─── */
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(12, 14, 20, .97);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 20;
+        }
+
+        .action-bar .spacer {
+            flex: 1;
+        }
+
+        .count-label {
+            font-size: 13px;
+            color: var(--text-2);
+        }
+
+        .count-label strong {
+            color: var(--text-1);
+        }
+
+        /* ─── Toast ─── */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--green);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .4);
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 30;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--red);
+        }
+
+        /* ─── Empty ─── */
+        .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-2);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Header ── -->
+    <header>
+        <div class="logo-icon">🎨</div>
+        <div class="logo-text">
+            <h1>EmojiForge</h1>
+            <p>Image to Discord Emoji Converter</p>
+        </div>
+        <div class="spacer"></div>
+        <div class="discord-badge">
+            <span>●</span> Discord Ready · Max 256 KB · Square
+        </div>
+    </header>
+
+    <!-- ── Main ── -->
+    <main>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="ctrl-group">
+                <div class="ctrl-label">Output Size</div>
+                <div class="toggle-row" id="sizeGroup">
+                    <button class="toggle-btn" data-val="32">32 px</button>
+                    <button class="toggle-btn" data-val="64">64 px</button>
+                    <button class="toggle-btn active" data-val="128">128 px</button>
+                </div>
+            </div>
+            <div class="ctrl-group">
+                <div class="ctrl-label">Crop Mode</div>
+                <div class="toggle-row" id="fitGroup">
+                    <button class="toggle-btn active" data-val="cover" title="Fill square, cropping overflow">✂️
+                        Cover</button>
+                    <button class="toggle-btn" data-val="contain"
+                        title="Fit entirely inside, add transparent padding">📐 Contain</button>
+                    <button class="toggle-btn" data-val="fill" title="Stretch to fill square">⛶ Fill</button>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn btn-ghost" id="btnClearAll" disabled>🗑 Clear All</button>
+            <button class="btn btn-green" id="btnZipAll" disabled>📦 Download ZIP</button>
+        </div>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" multiple accept="image/png,image/jpeg,image/gif,image/webp" />
+            <div class="drop-icon">🖼️</div>
+            <h2>Drop your images here</h2>
+            <p>or <strong style="color:var(--accent-2)">click to browse</strong></p>
+            <div class="formats">PNG · JPEG · GIF · WebP — up to 50 files</div>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsSection" style="display:none;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                <span class="section-label">✨ Converted Emojis</span>
+                <span style="font-size:12px; color:var(--text-3)" id="resultCount"></span>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+
+    </main>
+
+    <!-- ── Action bar ── -->
+    <div class="action-bar" id="actionBar" style="display:none;">
+        <span class="count-label"><strong id="abCount">0</strong> emojis ready</span>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="btnClearAll2">🗑 Clear All</button>
+        <button class="btn btn-green" id="btnZipAll2">📦 Download All as ZIP</button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ── State ──────────────────────────────────────────────────────────────────
+        let currentSize = '128';
+        let currentFit = 'cover';
+        let resultStore = []; // { filename, data (base64), sizeKB, original }
+        let pendingFiles = null; // FileList from last upload
+
+        // ── Elements ───────────────────────────────────────────────────────────────
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const resultCount = document.getElementById('resultCount');
+        const actionBar = document.getElementById('actionBar');
+        const abCount = document.getElementById('abCount');
+        const btnZipAll = document.getElementById('btnZipAll');
+        const btnZipAll2 = document.getElementById('btnZipAll2');
+        const btnClearAll = document.getElementById('btnClearAll');
+        const btnClearAll2 = document.getElementById('btnClearAll2');
+
+        // ── Size / Fit toggles ─────────────────────────────────────────────────────
+        document.getElementById('sizeGroup').addEventListener('click', e => {
+            const btn = e.target.closest('.toggle-btn');
+            if (!btn) return;
+            document.querySelectorAll('#sizeGroup .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSize = btn.dataset.val;
+        });
+        document.getElementById('fitGroup').addEventListener('click', e => {
+            const btn = e.target.closest('.toggle-btn');
+            if (!btn) return;
+            document.querySelectorAll('#fitGroup .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFit = btn.dataset.val;
+        });
+
+        // ── Drag and Drop ──────────────────────────────────────────────────────────
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+        // ── Handle files → call API ────────────────────────────────────────────────
+        async function handleFiles(files) {
+            if (!files || !files.length) return;
+            pendingFiles = files;
+
+            // Show loading in drop zone
+            dropZone.innerHTML = `
+      <div class="drop-icon"><div class="spinner" style="width:40px;height:40px;border-width:3px;"></div></div>
+      <h2>Processing ${files.length} image${files.length > 1 ? 's' : ''}…</h2>
+      <p style="color:var(--text-2)">Resizing to ${currentSize}×${currentSize}px</p>`;
+
+            const fd = new FormData();
+            for (const f of files) fd.append('images', f);
+            fd.append('size', currentSize);
+            fd.append('fit', currentFit);
+
+            try {
+                const resp = await fetch('/api/convert', { method: 'POST', body: fd });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || 'Server error');
+                resultStore = data.results;
+                renderResults(files);
+                showToast(`✅ ${resultStore.length} emoji${resultStore.length > 1 ? 's' : ''} converted!`);
+            } catch (err) {
+                showToast('❌ ' + err.message, true);
+            } finally {
+                restoreDropZone();
+            }
+        }
+
+        // ── Render result cards ────────────────────────────────────────────────────
+        function renderResults(originalFiles) {
+            if (!resultStore.length) return;
+
+            resultsSection.style.display = 'block';
+            actionBar.style.display = 'flex';
+            resultCount.textContent = `${resultStore.length} emoji${resultStore.length > 1 ? 's' : ''}`;
+            abCount.textContent = resultStore.length;
+            btnZipAll.disabled = false;
+            btnZipAll2.disabled = false;
+            btnClearAll.disabled = false;
+            btnClearAll2.disabled = false;
+
+            // Build original preview URLs from FileList
+            const origMap = {};
+            if (originalFiles) {
+                for (const f of originalFiles) origMap[f.name] = URL.createObjectURL(f);
+            }
+
+            resultsGrid.innerHTML = resultStore.map((r, i) => {
+                const origSrc = origMap[r.original] || '';
+                const emoji = `data:image/png;base64,${r.data}`;
+                const emojiPx = parseInt(currentSize);
+                const dispPx = Math.max(emojiPx, 64); // show at least 64px for visibility
+                const warnKb = r.sizeKB > 200;
+                return `
+      <div class="emoji-card">
+        <div class="preview-row">
+          <div class="preview-box">
+            <label>Original</label>
+            ${origSrc ? `<img class="preview-original" src="${origSrc}" alt="original" />` : '<div class="preview-original" style="background:#1a1d27;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:11px;">No Preview</div>'}
+          </div>
+          <div class="arrow">→</div>
+          <div class="preview-box">
+            <label>Emoji</label>
+            <img class="preview-emoji" src="${emoji}" width="${dispPx}" height="${dispPx}" alt="emoji" />
+          </div>
+        </div>
+        <div class="card-name">${escHtml(r.filename)}</div>
+        <div class="card-meta">
+          <span class="size-pill">${currentSize}×${currentSize}</span>
+          <span class="kb-pill${warnKb ? ' warn' : ''}">${r.sizeStr}</span>
+        </div>
+        <button class="card-download" data-idx="${i}">⬇ Download</button>
+      </div>`;
+            }).join('');
+
+            // Per-card download
+            resultsGrid.querySelectorAll('.card-download').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const r = resultStore[parseInt(btn.dataset.idx)];
+                    downloadBase64(r.data, r.filename);
+                });
+            });
+        }
+
+        // ── ZIP download ───────────────────────────────────────────────────────────
+        async function doZip() {
+            if (!pendingFiles) return;
+            const fd = new FormData();
+            for (const f of pendingFiles) fd.append('images', f);
+            fd.append('size', currentSize);
+            fd.append('fit', currentFit);
+
+            btnZipAll.disabled = btnZipAll2.disabled = true;
+            btnZipAll.innerHTML = btnZipAll2.innerHTML = '<div class="spinner"></div> Zipping…';
+
+            try {
+                const resp = await fetch('/api/zip', { method: 'POST', body: fd });
+                if (!resp.ok) throw new Error('ZIP failed');
+                const blob = await resp.blob();
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `emojis_${currentSize}px.zip`;
+                a.click();
+                showToast(`📦 ZIP downloaded with ${resultStore.length} emojis!`);
+            } catch (err) {
+                showToast('❌ ' + err.message, true);
+            } finally {
+                btnZipAll.disabled = btnZipAll2.disabled = false;
+                btnZipAll.innerHTML = btnZipAll2.innerHTML = '📦 Download ZIP';
+            }
+        }
+        btnZipAll.addEventListener('click', doZip);
+        btnZipAll2.addEventListener('click', doZip);
+
+        // ── Clear ──────────────────────────────────────────────────────────────────
+        function clearAll() {
+            resultStore = [];
+            pendingFiles = null;
+            resultsGrid.innerHTML = '';
+            resultsSection.style.display = 'none';
+            actionBar.style.display = 'none';
+            btnZipAll.disabled = btnZipAll2.disabled = true;
+            btnClearAll.disabled = btnClearAll2.disabled = true;
+            fileInput.value = '';
+            restoreDropZone();
+        }
+        btnClearAll.addEventListener('click', clearAll);
+        btnClearAll2.addEventListener('click', clearAll);
+
+        // ── Helpers ────────────────────────────────────────────────────────────────
+        function downloadBase64(b64, filename) {
+            const bin = atob(b64);
+            const buf = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+            const blob = new Blob([buf], { type: 'image/png' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+        }
+
+        function restoreDropZone() {
+            dropZone.innerHTML = `
+      <input type="file" id="fileInput" multiple accept="image/png,image/jpeg,image/gif,image/webp" />
+      <div class="drop-icon">🖼️</div>
+      <h2>Drop your images here</h2>
+      <p>or <strong style="color:var(--accent-2)">click to browse</strong></p>
+      <div class="formats">PNG · JPEG · GIF · WebP — up to 50 files</div>`;
+            document.getElementById('fileInput').addEventListener('change', () =>
+                handleFiles(document.getElementById('fileInput').files));
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => t.classList.remove('show'), 3200);
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+    </script>
+</body>
+
+</html>

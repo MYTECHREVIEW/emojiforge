@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  emojiforge:
+    build: .
+    pull_policy: never
+    container_name: emojiforge
+    restart: unless-stopped
+    ports:
+      - "${HOST_IP:-0.0.0.0}:${HOST_PORT:-3200}:3200"
+    environment:
+      - NODE_ENV=production
+      - PORT=3200
+      # Set HOST_IP to your server LAN IP for correct Portainer link
+      # e.g. HOST_IP=10.10.0.100
