@@ -1,6 +1,6 @@
 {
     "name": "emojiforge",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Convert PNG images into square Discord-ready emojis.",
     "main": "server.js",
     "scripts": {
